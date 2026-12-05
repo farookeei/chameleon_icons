@@ -112,5 +112,74 @@ chameleon_icons:
         throwsA(isA<ChameleonConfigException>()),
       );
     });
+    test('parses adaptive icon and iOS background options', () {
+      const yaml = """
+chameleon_icons:
+  background_color_ios: "#0b1210"
+  default_icon:
+    image_path: "assets/icons/default.png"
+    adaptive_icon_foreground: "assets/icons/fg.png"
+    adaptive_icon_background: "#3ddc84"
+  alternate_icons:
+    dark:
+      image_path: "assets/icons/dark.png"
+      adaptive_icon_foreground: "assets/icons/dark_fg.png"
+      adaptive_icon_background: "assets/icons/dark_bg.png"
+      adaptive_icon_foreground_inset: 8
+    gold:
+      image_path: "assets/icons/gold.png"
+""";
+
+      final config = ChameleonConfig.fromYaml(yaml);
+
+      expect(config.iosBackgroundColor, '#0B1210');
+      expect(config.defaultIcon.hasAdaptiveIcon, isTrue);
+      expect(config.defaultIcon.adaptiveBackground, '#3DDC84');
+      expect(config.defaultIcon.hasAdaptiveBackgroundColor, isTrue);
+      expect(config.defaultIcon.adaptiveForegroundInset, 16);
+
+      final dark = config.alternateIcons[0];
+      expect(dark.adaptiveForeground, 'assets/icons/dark_fg.png');
+      expect(dark.adaptiveBackground, 'assets/icons/dark_bg.png');
+      expect(dark.hasAdaptiveBackgroundColor, isFalse);
+      expect(dark.adaptiveForegroundInset, 8);
+
+      expect(config.alternateIcons[1].hasAdaptiveIcon, isFalse);
+    });
+
+    test('defaults background_color_ios to white', () {
+      const yaml = """
+chameleon_icons:
+  default_icon:
+    image_path: "assets/icons/default.png"
+""";
+      expect(ChameleonConfig.fromYaml(yaml).iosBackgroundColor, '#FFFFFF');
+    });
+
+    test('rejects invalid adaptive and color settings', () {
+      const base = """
+chameleon_icons:
+  default_icon:
+    image_path: "assets/icons/default.png"
+""";
+      const cases = [
+        '    adaptive_icon_foreground: "fg.png"\n',
+        '    adaptive_icon_background: "#FFFFFF"\n',
+        '    adaptive_icon_foreground: "fg.png"\n    adaptive_icon_background: "#FFF"\n',
+        '    adaptive_icon_foreground: "fg.png"\n    adaptive_icon_background: "#FFFFFF"\n    adaptive_icon_foreground_inset: 60\n',
+      ];
+      for (final extra in cases) {
+        expect(
+          () => ChameleonConfig.fromYaml(base + extra),
+          throwsA(isA<ChameleonConfigException>()),
+          reason: extra,
+        );
+      }
+      expect(
+        () =>
+            ChameleonConfig.fromYaml('$base  background_color_ios: "white"\n'),
+        throwsA(isA<ChameleonConfigException>()),
+      );
+    });
   });
 }

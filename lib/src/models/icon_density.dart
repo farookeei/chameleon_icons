@@ -11,6 +11,14 @@ class AndroidIconDensity {
 
   const AndroidIconDensity({required this.folderName, required this.size});
 
+  /// The matching drawable folder name (e.g. `'drawable-hdpi'`), used for
+  /// adaptive icon layers.
+  String get drawableFolderName =>
+      folderName.replaceFirst('mipmap', 'drawable');
+
+  /// The adaptive icon layer size in pixels (108dp at this density).
+  int get adaptiveLayerSize => size * 108 ~/ 48;
+
   /// Standard Android launcher icon density specifications.
   static const List<AndroidIconDensity> standardDensities = [
     AndroidIconDensity(folderName: 'mipmap-mdpi', size: 48),
