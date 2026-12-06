@@ -29,13 +29,19 @@ dev_dependencies:
 
 
 chameleon_icons:
-  default_icon:   
+  default_icon:
     image_path: "assets/icons/default.png"
+    adaptive_icon_foreground: "assets/icons/adaptive/default_foreground.png"
+    adaptive_icon_background: "#FFFFFF"
   alternate_icons:
     dark:
       image_path: "assets/icons/dark.png"
+      adaptive_icon_foreground: "assets/icons/adaptive/dark_foreground.png"
+      adaptive_icon_background: "#1E1E1E"
     gold:
       image_path: "assets/icons/gold.png"
+      adaptive_icon_foreground: "assets/icons/adaptive/gold_foreground.png"
+      adaptive_icon_background: "#D4AF37"
   
  
 flutter:
